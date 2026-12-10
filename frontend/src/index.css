@@ -157,6 +157,16 @@ select.form-control option { background: #fff; color: var(--text-light); }
   margin-bottom: 16px;
 }
 
+.success-message {
+  color: var(--success-color);
+  background: rgba(18, 163, 107, 0.08);
+  border: 1px solid rgba(18, 163, 107, 0.2);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
 /* ─── Auth ────────────────────────────────────────────────────────────────────── */
 .auth-container {
   display: grid;
@@ -472,6 +482,16 @@ select.form-control option { background: #fff; color: var(--text-light); }
 }
 
 .modal-backdrop { backdrop-filter: blur(4px); animation: fadeIn 0.2s ease; }
+.modal-backdrop.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(21, 18, 43, 0.45);
+  display: flex; justify-content: center; align-items: center;
+  padding: 16px;
+}
+.modal-panel { width: 100%; max-width: 450px; padding: 32px; position: relative; }
+.modal-panel .mr-close-btn { position: absolute; top: 16px; right: 16px; }
+.modal-title { margin-bottom: 24px; font-size: 1.4rem; font-weight: 700; }
+.modal-actions { display: flex; gap: 12px; margin-top: 28px; }
 .modal-backdrop > .glass-panel { box-shadow: var(--shadow-lg); animation: fadeIn 0.25s var(--ease); }
 
 .costume-pick-item { transition: background 0.2s, border-color 0.2s; }
@@ -520,6 +540,8 @@ select.form-control option { background: #fff; color: var(--text-light); }
 }
 .mr-action-btn.detail { background: var(--primary-soft); color: var(--primary-color); }
 .mr-action-btn.detail:hover { background: var(--primary-color); color: #fff; transform: translateY(-1px); }
+.mr-action-btn.danger { background: rgba(229, 72, 77, 0.1); color: var(--error-color); }
+.mr-action-btn.danger:hover { background: var(--error-color); color: #fff; transform: translateY(-1px); }
 
 .mr-close-btn {
   background: var(--surface-2);

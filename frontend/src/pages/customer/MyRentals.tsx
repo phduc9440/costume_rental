@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { rentalApi } from "../../api/rentalApi";
 import type { RentalOrder, RentalStatus } from "../../types/rental";
 import { getUserIdFromToken } from "../../utils/auth";
+import { formatVND } from "../../utils/format";
 
 const STATUS_CONFIG: Record<
   RentalStatus,
@@ -51,54 +52,34 @@ export default function MyRentals() {
 
   return (
     <div className="my-rentals">
-      {/* Header */}
-      <div className="dashboard-header" style={{ marginBottom: "28px" }}>
+      <div className="dashboard-header">
         <div>
-          <h2 style={{ fontSize: "1.6rem", fontWeight: 700 }}>
-            📋 Đơn thuê của tôi
-          </h2>
-          <p
-            style={{
-              color: "var(--text-muted)",
-              marginTop: 4,
-              fontSize: "0.9rem",
-            }}
-          >
-            Quản lý và theo dõi các đơn thuê trang phục
-          </p>
+          <h2 className="page-title">Đơn thuê của tôi</h2>
+          <p className="page-sub">Quản lý và theo dõi các đơn thuê trang phục.</p>
         </div>
-        <button
-          className="btn btn-primary"
-          style={{ width: "auto", padding: "10px 20px" }}
-          onClick={fetchOrders}
-        >
+        <button className="btn outline" style={{ width: "auto" }} onClick={fetchOrders}>
           🔄 Làm mới
         </button>
       </div>
 
-      {/* Body */}
       {loading ? (
-        <div
-          style={{ display: "flex", justifyContent: "center", padding: "60px" }}
-        >
+        <div className="empty-state">
           <div className="loading-spinner" />
+          <p style={{ marginTop: 20 }}>Đang tải đơn thuê...</p>
         </div>
       ) : error ? (
-        <div className="glass-panel stat-card" style={{ textAlign: "center" }}>
-          <p style={{ color: "var(--error-color)" }}>{error}</p>
-        </div>
+        <div className="error-message">{error}</div>
       ) : orders.length === 0 ? (
-        <div
-          className="glass-panel stat-card"
-          style={{ textAlign: "center", padding: "60px" }}
-        >
-          <div style={{ fontSize: "3rem", marginBottom: 16 }}>🎭</div>
-          <h3 style={{ color: "var(--text-light)", marginBottom: 8 }}>
-            Chưa có đơn thuê nào
-          </h3>
-          <p style={{ color: "var(--text-muted)" }}>
-            Hãy khám phá bộ sưu tập trang phục!
-          </p>
+        <div className="glass-panel empty-state">
+          <div className="empty-icon">🎭</div>
+          <p>Bạn chưa có đơn thuê nào.</p>
+          <button
+            className="btn btn-primary"
+            style={{ width: "auto" }}
+            onClick={() => navigate("/customer/costumes")}
+          >
+            Khám phá trang phục
+          </button>
         </div>
       ) : (
         <div className="glass-panel" style={{ overflow: "hidden" }}>
@@ -122,31 +103,21 @@ export default function MyRentals() {
                       #{order.id.substring(0, 8).toUpperCase()}
                     </span>
                   </td>
-                  <td
-                    style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}
-                  >
+                  <td style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
                     {new Date(order.createDate).toLocaleDateString("vi-VN")}
                   </td>
                   <td>
                     <span className="badge">
-                      {order.type === "ONLINE" ? "🌐 Online" : "🏪 Offline"}
+                      {order.type === "ONLINE" ? "🌐 Trực tuyến" : "🏪 Tại quầy"}
                     </span>
                   </td>
                   <td>
                     <StatusBadge status={order.status} />
                   </td>
-                  <td
-                    style={{
-                      textAlign: "right",
-                      fontWeight: 700,
-                      color: "var(--primary-color)",
-                    }}
-                  >
-                    {(order.totalAmount ?? 0).toLocaleString("vi-VN")}đ
+                  <td style={{ textAlign: "right", fontWeight: 700, color: "var(--primary-color)" }}>
+                    {formatVND(order.totalAmount)}
                   </td>
-                  <td
-                    style={{ textAlign: "right", color: "var(--text-muted)" }}
-                  >
+                  <td style={{ textAlign: "right", color: "var(--text-muted)" }}>
                     {order.rentalDetailResponses?.length ?? 0} món
                   </td>
                   <td style={{ textAlign: "center" }}>
@@ -154,7 +125,7 @@ export default function MyRentals() {
                       className="mr-action-btn detail"
                       onClick={() => navigate(`/customer/rentals/${order.id}`)}
                     >
-                      👁 Xem chi tiết
+                      Xem chi tiết
                     </button>
                   </td>
                 </tr>

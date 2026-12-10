@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { errorApi } from '../../api/errorApi';
 import type { ErrorPenalty, LoiRequest } from '../../types/error';
+import { formatVND } from '../../utils/format';
 import './AdminLayout.css';
 
 export default function AdminErrorManagement() {
@@ -80,98 +81,87 @@ export default function AdminErrorManagement() {
     <div className="dashboard-container" style={{ animation: 'fadeIn 0.5s ease-out' }}>
       <div className="dashboard-header">
         <div>
-          <h1 style={{ fontSize: '1.8rem', fontWeight: 700, marginBottom: '8px' }}>Quản lý lỗi hỏng phạt</h1>
-          <p style={{ color: 'var(--text-muted)' }}>Quản lý các loại lỗi hỏng và mức phạt tương ứng</p>
+          <h2 className="page-title">Quản lý lỗi hỏng &amp; phạt</h2>
+          <p className="page-sub">Quản lý các loại lỗi hỏng và mức phạt tương ứng.</p>
         </div>
-        <button className="btn btn-primary" onClick={openAddModal} style={{ width: 'auto', padding: '12px 24px' }}>
+        <button className="btn btn-primary" onClick={openAddModal} style={{ width: 'auto' }}>
           + Thêm lỗi mới
         </button>
       </div>
 
       {message.text && (
-        <div className={`glass-panel ${message.type === 'success' ? 'success' : 'danger'}`} 
-             style={{ padding: '12px 16px', marginBottom: '20px', backgroundColor: message.type === 'success' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', color: message.type === 'success' ? '#10b981' : '#ef4444' }}>
+        <div className={message.type === 'success' ? 'success-message' : 'error-message'}>
           {message.text}
         </div>
       )}
 
-      <form onSubmit={handleSearch} className="glass-panel" style={{ padding: '16px', marginBottom: '24px', display: 'flex', gap: '12px' }}>
-        <input 
-          type="text" 
-          className="form-control" 
-          placeholder="Tìm kiếm lỗi hỏng..." 
+      <form onSubmit={handleSearch} className="costume-toolbar">
+        <input
+          type="text"
+          className="form-control"
+          placeholder="🔍  Tìm kiếm lỗi hỏng..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          style={{ flex: 1 }}
         />
-        <button type="submit" className="btn btn-primary" style={{ width: 'auto' }}>Tìm kiếm</button>
+        <button type="submit" className="btn outline" style={{ width: 'auto' }}>Tìm kiếm</button>
       </form>
 
       <div className="glass-panel" style={{ overflow: 'hidden' }}>
         {loading ? (
-          <div style={{ padding: '40px', textAlign: 'center' }}>
+          <div className="empty-state">
             <div className="loading-spinner"></div>
+          </div>
+        ) : errors.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">⚖️</div>
+            <p>Không có dữ liệu lỗi hỏng phạt.</p>
           </div>
         ) : (
           <table className="mr-table">
             <thead>
               <tr>
                 <th>Tên lỗi</th>
-                <th>Mức phạt (VNĐ)</th>
+                <th style={{ textAlign: 'right' }}>Mức phạt</th>
                 <th style={{ textAlign: 'right' }}>Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              {errors.length > 0 ? (
-                errors.map((error) => (
-                  <tr key={error.id} className="mr-table-row">
-                    <td style={{ fontWeight: 500 }}>{error.tenLoi}</td>
-                    <td style={{ color: 'var(--primary-color)', fontWeight: 600 }}>
-                      {error.mucPhat.toLocaleString()} đ
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                        <button className="mr-action-btn detail" onClick={() => openEditModal(error)}>
-                          Sửa
-                        </button>
-                        <button className="mr-action-btn detail" 
-                                style={{ background: 'rgba(239, 68, 68, 0.1)', color: 'var(--error-color)' }}
-                                onClick={() => handleDelete(error.id)}>
-                          Xóa
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={3} style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                    Không có dữ liệu lỗi hỏng phạt
+              {errors.map((error) => (
+                <tr key={error.id} className="mr-table-row">
+                  <td style={{ fontWeight: 600 }}>{error.tenLoi}</td>
+                  <td style={{ textAlign: 'right', color: 'var(--primary-color)', fontWeight: 700 }}>
+                    {formatVND(error.mucPhat)}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                      <button className="mr-action-btn detail" onClick={() => openEditModal(error)}>
+                        Sửa
+                      </button>
+                      <button className="mr-action-btn danger" onClick={() => handleDelete(error.id)}>
+                        Xóa
+                      </button>
+                    </div>
                   </td>
                 </tr>
-              )}
+              ))}
             </tbody>
           </table>
         )}
       </div>
 
       {isModalOpen && (
-        <div className="modal-backdrop" style={{ 
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
-          backgroundColor: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)',
-          display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000
-        }}>
-          <div className="glass-panel" style={{ width: '100%', maxWidth: '450px', padding: '32px', position: 'relative' }}>
-            <button className="mr-close-btn" onClick={() => setIsModalOpen(false)} style={{ position: 'absolute', top: '16px', right: '16px' }}>×</button>
-            <h2 style={{ marginBottom: '24px', fontSize: '1.5rem' }}>{editingError ? 'Sửa lỗi hỏng phạt' : 'Thêm lỗi hỏng phạt mới'}</h2>
-            
+        <div className="modal-backdrop modal-overlay" onClick={() => setIsModalOpen(false)}>
+          <div className="glass-panel modal-panel" onClick={(e) => e.stopPropagation()}>
+            <button className="mr-close-btn" onClick={() => setIsModalOpen(false)} aria-label="Đóng">×</button>
+            <h2 className="modal-title">{editingError ? 'Sửa lỗi hỏng phạt' : 'Thêm lỗi hỏng phạt mới'}</h2>
+
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Tên lỗi hỏng</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
-                  required 
+                <input
+                  type="text"
+                  className="form-control"
+                  required
                   value={formData.tenLoi}
                   onChange={(e) => setFormData({ ...formData, tenLoi: e.target.value })}
                   placeholder="Ví dụ: Rách vải, Mất phụ kiện..."
@@ -179,16 +169,16 @@ export default function AdminErrorManagement() {
               </div>
               <div className="form-group">
                 <label>Mức phạt (VNĐ)</label>
-                <input 
-                  type="number" 
-                  className="form-control" 
-                  required 
+                <input
+                  type="number"
+                  className="form-control"
+                  required
                   min="0"
                   value={formData.mucPhat}
                   onChange={(e) => setFormData({ ...formData, mucPhat: parseInt(e.target.value) || 0 })}
                 />
               </div>
-              <div style={{ display: 'flex', gap: '12px', marginTop: '32px' }}>
+              <div className="modal-actions">
                 <button type="button" className="btn outline" onClick={() => setIsModalOpen(false)}>Hủy</button>
                 <button type="submit" className="btn btn-primary">Lưu</button>
               </div>
